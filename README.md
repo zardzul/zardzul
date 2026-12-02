@@ -44,7 +44,56 @@ Most of my time goes to backend work, game dev, self-hosting way too many things
 ![WireGuard](https://img.shields.io/badge/WireGuard-88171A?style=flat&logo=wireguard&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat&logo=linux&logoColor=black)
 
-In practice that means Dockerfiles and compose stacks for everything, GitHub Actions pipelines that lint, test and build, images published to GHCR, and deploys with separate edge and production environments.
+In practice that means Dockerfiles and compose stacks for everything, GitHub Actions pipelines that lint, test and build, images published to GHCR, and deploys with separate edge and production environments. A small example:
+```mermaid
+flowchart TB
+    user([Internet / me])
+
+    subgraph edge [Edge]
+        direction LR
+        proxy[Reverse proxy<br/>Nginx PM / Caddy]
+        vpn[WireGuard]
+        dns[Pi-hole DNS]
+    end
+
+    subgraph dev [Dev & CI/CD]
+        direction LR
+        gitea[Gitea] -- push triggers job --> runner[Self-hosted<br/>Gitea Actions runners]
+    end
+
+    subgraph external [External services]
+        direction LR
+        nextcloud[Nextcloud]
+        jellyfin[Jellyfin]
+        mc[Minecraft servers]
+    end
+
+    subgraph internal [Internal services]
+        direction LR
+        bots[Bots & websites]
+        wiki[MkDocs wiki]
+        homepage[Homepage]
+        kuma[Uptime Kuma<br/>health checks on everything]
+    end
+
+    subgraph storage [Storage]
+        truenas[(TrueNAS)]
+    end
+
+    user --> proxy
+    user -. private access .-> vpn
+    dns -.-> vpn
+    proxy --> gitea
+    proxy --> external
+    vpn --> internal
+
+    runner -- build & deploy --> internal
+    runner -- build & deploy --> mc
+
+    nextcloud -- file share --> truenas
+    jellyfin -- media library --> truenas
+    gitea -- repos & LFS --> truenas
+```
 
 ### Also contributed to
 
